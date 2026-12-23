@@ -1,7 +1,8 @@
 // Sample feed for development only (see useAgentDesk.js). It follows the feed
 // format in docs/agent-desk-feed.md, with only the fields the desk uses. In
 // dev, on /agents:
-// - ?viewer=owner: the full feed on ops.sebaslive.xyz (next steps, usage and limits);
+// - ?viewer=owner: the full feed on ops.sebaslive.xyz (next steps, held
+//   lines, usage and limits);
 // - ?scene=quiet: the other states (nothing waiting, a stale reviewer, the
 //   builder testing, a Secretary with no news, both plan limits unknown, no
 //   recent events);
@@ -104,6 +105,24 @@ function sceneWaiting(scene, at) {
   ]
 }
 
+// The Secretary's held lines: steps that would be Sebastiaan's but have to
+// wait, longest waiting first; one has no link.
+function sceneHeld(scene, at) {
+  if (scene === 'quiet') return []
+  return [
+    {
+      text: 'open the pull request for HobbyHub#952: blocked by HobbyHub#950',
+      at: at(200),
+      url: 'https://github.com/vanoorschot-dev/HobbyHub/issues/952'
+    },
+    {
+      text: 'desktop session: install assistant#953: waits for assistant#904 to be installed first',
+      at: at(90),
+      url: null
+    }
+  ]
+}
+
 // Owner feed only: the public feed has no `limits` field at all.
 function sceneLimits(scene, at) {
   if (scene === 'quiet') return { fiveHour: null, sevenDay: null, asOf: null }
@@ -135,6 +154,7 @@ export function mockFeed(viewer = 'public', scene = 'busy') {
     stats: { tasksDone7d: 14, prsMerged7d: 9, waiting, roles: FLOW.length - 1, uptime30d: 99.9 },
 
     waiting: owner ? sceneWaiting(scene, at) : [],
+    held: owner ? sceneHeld(scene, at) : [],
 
     map: {
       pillar: { roles: FLOW.length - 1, sessions: 3, working: agents.filter((a) => a.state === 'working').length },

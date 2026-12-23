@@ -447,7 +447,13 @@ most likely include use in the Claude app too (not checked yet).
      quieter).
   4. The overview map (`map`), without a heading.
   5. The flow (`map.flow` with `map.agents`): one card per role, without a
-     visible heading (screen readers get the name "The flow").
+     visible heading (screen readers get the name "The flow"). With the
+     owner feed, the Secretary's card ends with her `held` lines under
+     "ON HOLD" (`src/components/AgentHeldList.vue`), quieter than "Your
+     next step": per line `text`, how long it waits (`at`), and a link to
+     `url` (see "Drawing next steps safely"). Left out when `held` is
+     empty or missing, and always with the public feed, also should it
+     ever send lines. The homepage card never draws them.
   6. The five number tiles (`stats`).
   7. Activity (`activity`) and tokens per day (`usage.days`) side by side;
      the tokens say "agent VM only" and that chats in the Claude app and
@@ -470,14 +476,19 @@ most likely include use in the Claude app too (not checked yet).
   (`lookFirstLink` in the same file): only a link that is exactly
   `https://github.com/vanoorschot-dev/HobbyHub/actions/runs/<digits>/artifacts/<digits>`,
   the same form the service checks; anything else gives no second button.
-  Both buttons open in a new tab with `rel="noopener noreferrer"`.
+  Both buttons open in a new tab with `rel="noopener noreferrer"`. A
+  `held` line follows the same rules (`heldLines` in the same file): `text`
+  as text only, a link only when `safeLink` accepts `url` (otherwise the
+  line is plain text), opened the same way, and no time when `at` can't be
+  read.
 - **Phone** (up to 760 px wide): server blocks and number tiles two by two;
   the map is replaced by a list with one line per role (the flow's roles,
-  then the others, such as the PA) and its full `status`; the flow is left
-  out, as that list shows the same. The owner label and the reset times are
-  left out of the header. Links that act as buttons are at least 44 px
-  high on a touch screen, and nothing moves when the visitor asks for
-  reduced motion.
+  then the others, such as the PA) and its full `status`, with the owner
+  feed's `held` lines directly under the Secretary's line, as in the flow;
+  the flow is left out, as that list shows the same. The owner label and
+  the reset times are left out of the header. Links that act as buttons,
+  and the links of `held` lines, are at least 44 px high on a touch
+  screen, and nothing moves when the visitor asks for reduced motion.
 - **What the page adds itself** (layout only, no data): the Secretary is the
   agent with id `assistant`, and `security-officer` is called "Security";
   Sebastiaan glows amber only while `stats.waiting` is above 0; an empty

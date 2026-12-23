@@ -1,9 +1,14 @@
 <template>
   <ul class="phone-roles">
-    <li v-for="r in roles" :key="r.id" class="role-line" :class="r.state">
-      <b>{{ r.name }}</b>
-      <span class="role-status">{{ r.status }}</span>
-    </li>
+    <template v-for="r in roles" :key="r.id">
+      <li class="role-line" :class="r.state">
+        <b>{{ r.name }}</b>
+        <span class="role-status">{{ r.status }}</span>
+      </li>
+      <li v-if="r.id === SECRETARY_ID && held.length" class="held-row">
+        <AgentHeldList :lines="held" />
+      </li>
+    </template>
   </ul>
 </template>
 
@@ -12,11 +17,16 @@
 // desk and on the homepage card. The page that uses it decides when it shows
 // (display) and its margin.
 import { computed } from 'vue'
-import { roleLines } from '../agent-desk/live'
+import AgentHeldList from './AgentHeldList.vue'
+import { SECRETARY_ID, roleLines } from '../agent-desk/live'
 
 const props = defineProps({
   map: { type: Object, required: true },
-  waiting: { type: Number, default: 0 }
+  waiting: { type: Number, default: 0 },
+  // The Secretary's held lines (heldLines), drawn under her line as the flow
+  // does on a wide screen; only the desk passes them, and only with the
+  // owner feed.
+  held: { type: Array, default: () => [] }
 })
 
 const roles = computed(() => roleLines(props.map, props.waiting))
@@ -58,5 +68,10 @@ const roles = computed(() => roleLines(props.map, props.waiting))
 .role-line.waiting .role-status,
 .role-line.stale .role-status {
   color: var(--waiting);
+}
+
+/* belongs to the Secretary's line above it: no border between them */
+.held-row {
+  padding: 0 0 0.75rem 1rem;
 }
 </style>

@@ -10,6 +10,7 @@
         <span class="role-where">{{ c.where }}</span>
         <span class="role-doing"><span class="glyph" aria-hidden="true">&gt;</span> {{ c.doing }}</span>
         <time v-if="c.since" :datetime="c.since" class="role-since">since {{ clock(c.since) }}</time>
+        <AgentHeldList v-if="c.id === SECRETARY_ID && held.length" class="role-held" :lines="held" />
       </li>
     </template>
   </ol>
@@ -17,14 +18,18 @@
 
 <script setup>
 import { computed } from 'vue'
-import { flowCards } from '../agent-desk/live'
+import AgentHeldList from './AgentHeldList.vue'
+import { SECRETARY_ID, flowCards } from '../agent-desk/live'
 import { clock } from '../agent-desk/useAgentDesk'
 
 const props = defineProps({
   map: { type: Object, required: true },
   waiting: { type: Number, default: 0 },
   // Tighter cards and connectors, so six roles fit in the homepage card.
-  compact: { type: Boolean, default: false }
+  compact: { type: Boolean, default: false },
+  // The Secretary's held lines (heldLines), drawn under her card; only the
+  // desk passes them, and only with the owner feed.
+  held: { type: Array, default: () => [] }
 })
 
 const cards = computed(() => flowCards(props.map, props.waiting))
@@ -99,6 +104,10 @@ const cards = computed(() => flowCards(props.map, props.waiting))
 .glyph {
   color: var(--accent);
   font-weight: 700;
+}
+
+.role-held {
+  margin-top: 0.25rem;
 }
 
 .role.working {

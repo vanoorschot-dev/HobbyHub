@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { LIMIT_WARN_PCT, limitLevel, limitLine } from '../src/agent-desk/limits'
 import { displayName, flowCards, liveState, roleLines, workerRepoName } from '../src/agent-desk/live'
 import { mockFeed } from '../src/agent-desk/mock'
-import { lookFirstLink, nextStepRows, safeLink } from '../src/agent-desk/nextSteps'
+import { heldLines, lookFirstLink, nextStepRows, safeLink } from '../src/agent-desk/nextSteps'
 
 describe('liveState', () => {
   it('keeps the states the page knows', () => {
@@ -227,5 +227,31 @@ describe('next steps', () => {
     const rows = nextStepRows([null, { kind: 'merge' }, { kind: 'dance', title: 'T', url }])
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ kind: 'other', meta: '', at: null, button: { url, label: 'Open' } })
+  })
+})
+
+describe('held lines', () => {
+  const AT = '2026-01-05T10:00:00Z'
+
+  it('keeps text and time, and a link only when it is safe', () => {
+    const good = 'https://github.com/vanoorschot-dev/HobbyHub/issues/952'
+    const lines = heldLines([
+      { text: 'open the pull request for HobbyHub#952: blocked by HobbyHub#950', at: AT, url: good },
+      { text: 'no link', at: AT, url: null },
+      { text: 'foreign host', at: AT, url: 'https://evil.example/vanoorschot-dev/x' },
+      { text: 'script', at: AT, url: 'javascript:alert(1)' }
+    ])
+    expect(lines.map((l) => l.url)).toEqual([good, null, null, null])
+    expect(lines[0]).toMatchObject({ text: 'open the pull request for HobbyHub#952: blocked by HobbyHub#950', at: AT })
+  })
+
+  it('handles a missing list, lines without text and unreadable times', () => {
+    expect(heldLines(undefined)).toEqual([])
+    expect(heldLines(null)).toEqual([])
+    const lines = heldLines([null, { at: AT }, { text: 'no time' }, { text: 'bad time', at: 'soon' }])
+    expect(lines.map((l) => [l.text, l.at, l.url])).toEqual([
+      ['no time', null, null],
+      ['bad time', null, null]
+    ])
   })
 })

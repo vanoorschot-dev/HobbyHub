@@ -66,6 +66,14 @@ describe('the homepage card', () => {
     expect(html).toContain('Open dashboard →')
   })
 
+  it('draws no held lines: the card is one link, with nothing else to click', async () => {
+    const feed = mockFeed('owner')
+    expect(feed.held.length).toBeGreaterThan(0)
+    const html = await render(feed)
+    expect(html).not.toContain('class="held')
+    expect(html).not.toContain(feed.held[0].text)
+  })
+
   it('draws the flow: one card per role, in the order of the feed', async () => {
     const html = await render(mockFeed('public'))
     expect(roleCards(html).map((c) => c.name)).toEqual(['Sebastiaan', 'Secretary', 'Worker', 'Reviewer', 'Security', 'Builder'])

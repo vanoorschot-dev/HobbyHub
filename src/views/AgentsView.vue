@@ -71,12 +71,12 @@
         <AgentMap :map="feed.map" :waiting="feed.stats.waiting" :recent="feed.recent ?? []" />
       </section>
       <!-- On a phone the map is too wide: one line per role instead. -->
-      <AgentRoleList :map="feed.map" :waiting="feed.stats.waiting" aria-label="Overview" />
+      <AgentRoleList :map="feed.map" :waiting="feed.stats.waiting" :held="held" aria-label="Overview" />
 
       <!-- Left out on a phone: the role list above says the same.
            No visible heading: the cards speak for themselves; the label names it for screen readers. -->
       <section class="block wide-only" aria-label="The flow">
-        <AgentFlow :map="feed.map" :waiting="feed.stats.waiting" />
+        <AgentFlow :map="feed.map" :waiting="feed.stats.waiting" :held="held" />
       </section>
 
       <section class="stats" aria-label="Numbers">
@@ -134,7 +134,7 @@ import AgentFlow from '../components/AgentFlow.vue'
 import AgentMap from '../components/AgentMap.vue'
 import AgentRoleList from '../components/AgentRoleList.vue'
 import { limitLine } from '../agent-desk/limits'
-import { nextStepRows } from '../agent-desk/nextSteps'
+import { heldLines, nextStepRows } from '../agent-desk/nextSteps'
 import { useNow } from '../agent-desk/now'
 import { FEED_URL, ago, clock, dayClock, livePill, percent, useAgentDesk } from '../agent-desk/useAgentDesk'
 
@@ -149,6 +149,9 @@ const usage = computed(() => feed.value?.usage ?? null)
 // Checked again every minute, so a limit past its reset goes without a new feed.
 const limits = computed(() => (usage.value ? limitLine(usage.value.limits, now.value) : null))
 const steps = computed(() => nextStepRows(feed.value.waiting))
+// The Secretary's held lines, for the owner only: the public feed sends `[]`,
+// and should it ever send lines, they are still not drawn.
+const held = computed(() => (owner.value ? heldLines(feed.value.held) : []))
 // null leaves the tokens panel out.
 const days = computed(() => (usage.value ? (usage.value.days ?? []) : null))
 

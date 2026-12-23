@@ -2,13 +2,16 @@
 // phone list and the map. Plain functions, so they can be tested without a
 // browser. Feed format: docs/agent-desk-feed.md.
 
+// The server still calls the Secretary `assistant`; her held lines are drawn
+// under her card and her phone line.
+export const SECRETARY_ID = 'assistant'
+
 // What the page knows about each role: its name on the page and the line
-// under it in the flow. `id` is the agent id in the feed; the server still
-// calls the Secretary `assistant`. The order is the flow row's, used only
-// when the feed has no `map.flow`.
+// under it in the flow. `id` is the agent id in the feed. The order is the
+// flow row's, used only when the feed has no `map.flow`.
 export const FLOW_ROLES = [
   { id: 'me', name: 'Sebastiaan', where: 'decides and merges' },
-  { id: 'assistant', name: 'Secretary', where: 'agent VM' },
+  { id: SECRETARY_ID, name: 'Secretary', where: 'agent VM' },
   { id: 'worker', name: 'Worker', where: 'subagent · agent VM' },
   { id: 'reviewer', name: 'Reviewer', where: 'subagent · agent VM' },
   { id: 'security-officer', name: 'Security', where: 'subagent · agent VM' },

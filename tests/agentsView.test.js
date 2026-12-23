@@ -250,6 +250,74 @@ describe('your next step', () => {
   })
 })
 
+describe('the held list', () => {
+  const GOOD = 'https://github.com/vanoorschot-dev/HobbyHub/issues/952'
+  const held = [
+    { text: 'open the pull request for HobbyHub#952: blocked by HobbyHub#950', at: inMinutes(-12), url: GOOD },
+    { text: 'no link', at: inMinutes(-12), url: null },
+    { text: 'foreign host', at: inMinutes(-12), url: 'https://evil.example/vanoorschot-dev/x' },
+    { text: 'script', at: inMinutes(-12), url: 'javascript:alert(1)' }
+  ]
+
+  // The flow row, and the phone list before it.
+  const flowPart = (html) => html.slice(html.indexOf('aria-label="The flow"'), html.indexOf('aria-label="Numbers"'))
+  const phonePart = (html) => html.slice(html.indexOf('class="phone-roles"'), html.indexOf('aria-label="The flow"'))
+
+  it('draws every line under the Secretary, in the flow and in the phone list', async () => {
+    const html = await render(ownerWith({ held }))
+    for (const part of [flowPart(html), phonePart(html)]) {
+      expect(withClasses(part, 'held-line')).toBe(4)
+      const secretary = part.indexOf('<b>Secretary')
+      expect(secretary).toBeGreaterThanOrEqual(0)
+      expect(part.indexOf('class="held')).toBeGreaterThan(secretary)
+      expect(part.indexOf('<b>Worker')).toBeGreaterThan(part.lastIndexOf('class="held-line"'))
+      expect(part).toContain('blocked by HobbyHub#950')
+      expect(count(part, '12 min ago')).toBe(4)
+    }
+  })
+
+  it('links a line only to GitHub of the team, in a new tab without a referrer', async () => {
+    const html = await render(ownerWith({ held }))
+    for (const part of [flowPart(html), phonePart(html)]) {
+      expect(part).toContain(`<a href="${GOOD}" class="held-text" target="_blank" rel="noopener noreferrer">open the pull request for HobbyHub#952: blocked by HobbyHub#950</a>`)
+      expect(count(part, '<a ')).toBe(1)
+      expect(part).toContain('<span class="held-text">no link</span>')
+      expect(part).toContain('<span class="held-text">foreign host</span>')
+      expect(part).toContain('<span class="held-text">script</span>')
+    }
+    expect(html).not.toContain('evil.example')
+    expect(html).not.toContain('javascript:')
+  })
+
+  it('draws the text as text, never as HTML', async () => {
+    const html = await render(ownerWith({ held: [{ text: '<img src=x onerror=alert(1)>', at: inMinutes(-5), url: null }] }))
+    expect(count(html, '&lt;img src=x onerror=alert(1)&gt;')).toBe(2)
+    expect(html).not.toContain('<img src=x')
+  })
+
+  it('is left out when nothing is held, or the feed has no held list', async () => {
+    const { held: _held, ...withoutHeld } = mockFeed('owner')
+    for (const feed of [ownerWith({ held: [] }), withoutHeld]) {
+      const html = await render(feed)
+      expect(html).not.toContain('class="held')
+      expect(html).not.toContain('ON HOLD')
+      expect(html).toContain('<b>Secretary')
+    }
+  })
+
+  it('is never drawn in the public view, also when the feed has lines', async () => {
+    const html = await render({ ...mockFeed('public'), held })
+    expect(html).not.toContain('class="held')
+    expect(html).not.toContain('ON HOLD')
+    expect(html).not.toContain('blocked by HobbyHub#950')
+  })
+
+  it('has held lines in the owner sample data, none in the public one', async () => {
+    expect(withClasses(await render(mockFeed('owner')), 'held-line')).toBeGreaterThan(0)
+    expect(mockFeed('public').held).toEqual([])
+  })
+})
+
 describe('the phone layout', () => {
   it('has a list with one line per role, with the full status', async () => {
     const feed = mockFeed('owner', 'quiet')
@@ -292,5 +360,12 @@ describe('motion and touch', () => {
     const css = readFileSync(new URL('../src/views/AgentsView.vue', import.meta.url), 'utf8')
     expect(css).toMatch(/\.step-action \{[^}]*min-height: 44px/)
     expect(css).toMatch(/@media \(pointer: coarse\) \{\s*\.docs-button \{\s*min-height: 44px/)
+  })
+
+  it('makes a held line\'s link at least 44 px high on a touch screen only', () => {
+    const css = readFileSync(new URL('../src/components/AgentHeldList.vue', import.meta.url), 'utf8')
+    expect(css).toMatch(/@media \(pointer: coarse\) \{\s*a\.held-text \{[^}]*min-height: 44px/)
+    const outside = css.replace(/@media \(pointer: coarse\) \{[\s\S]*?\}\s*\}/, '')
+    expect(outside).not.toContain('min-height')
   })
 })

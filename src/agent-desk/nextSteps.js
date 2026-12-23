@@ -1,6 +1,7 @@
-// The rows of "Your next step" (feed `waiting`, owner feed only; see
-// docs/agent-desk-feed.md). `title` and `meta` may quote strangers' text, so
-// the page draws them as text only, never as HTML.
+// The rows of "Your next step" (feed `waiting`) and the Secretary's held
+// lines (feed `held`), both owner feed only; see docs/agent-desk-feed.md.
+// Their texts may quote strangers' text, so the page draws them as text
+// only, never as HTML, and links only what safeLink accepts.
 
 const KINDS = ['merge', 'open', 'answer', 'install', 'drag']
 
@@ -58,4 +59,20 @@ export function nextStepRows(waiting) {
         look: look ? { url: look, label: 'Look first' } : null
       }
     })
+}
+
+// The Secretary's `held` lines (owner feed only): steps that would be
+// Sebastiaan's but have to wait. `text` may quote strangers' text, like a
+// next step's title, so it is drawn as text only. `url` is null without a
+// safe link, `at` without a readable time (so no "NaN days ago").
+export function heldLines(held) {
+  if (!Array.isArray(held)) return []
+  return held
+    .filter((h) => typeof h?.text === 'string')
+    .map((h, i) => ({
+      key: `${i}|${h.text}`,
+      text: h.text,
+      at: typeof h.at === 'string' && !Number.isNaN(Date.parse(h.at)) ? h.at : null,
+      url: safeLink(h.url)
+    }))
 }
